@@ -43,6 +43,8 @@ El punto débil son las salidas: la abeja que despega aparece borrosa en una o d
 *Una misma imagen del video `0040-1` (segundo 3.2) en cada paso. Del 3 al 5 se muestra solo el detalle de la piquera.*
 
 1. **Detección.** El modelo FOMO, entrenado en Edge Impulse, marca el centro de cada abeja.
+
+> **¿Por qué FOMO y no YOLO?** Para detectar y contar objetos suelen usarse modelos pesados como YOLO, que piden una GPU o un computador potente. Aquí se usa FOMO, un modelo ligero (54 KB) que marca el centro de cada abeja y corre a 30 imágenes por segundo en una Raspberry Pi 5, sin internet y junto a la colmena.
 2. **Seguimiento.** Cada abeja recibe un identificador que se mantiene mientras se mueve. Las distancias se miden en radios de la piquera y los tiempos en segundos, así que funciona igual con otra resolución o velocidad de cámara.
 3. **Conteo.** Se dibuja un círculo sobre la piquera. Una abeja que cruza hacia dentro es una entrada y una que cruza hacia fuera es una salida. Varias reglas descartan a las guardianas que revolotean, los despegues que solo se ven una imagen y los puntos del fondo que el detector confunde con abejas.
 
