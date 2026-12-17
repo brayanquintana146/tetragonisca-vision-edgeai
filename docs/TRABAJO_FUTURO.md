@@ -68,8 +68,11 @@ En la prueba a ciegas agregó salidas falsas y no recuperó ninguna. Quitarla ne
 
 ## 7. Cámara
 
-- Probar exposiciones más cortas en la C930e (`v4l2-ctl`, ver [deployment.md](../deployment.md)): si el despegue sale menos borroso, el detector lo ve más imágenes.
-- La C930e graba a 30 fps y las reglas de salidas fugaces se ajustaron a 60 fps: revisar `max_hits` y `max_gap_s` con un video de esa cámara.
+La cámara actual es una Streamplify Cam Mini (reemplazó a la Logitech C930e).
+
+- Probarla en la Pi: `v4l2-ctl --list-formats-ext` y `--list-ctrls`, confirmar que da 60 fps a 1280×720 en MJPG y fijar el foco y la exposición al arrancar (ver [deployment.md](../deployment.md)).
+- Probar exposiciones más cortas: si el despegue sale menos borroso, el detector lo ve en más imágenes.
+- Las reglas de salidas fugaces se ajustaron a 60 fps, igual que los videos del dataset. Si la cámara se usa a 30 fps, revisar `max_hits` y `max_gap_s` con un video grabado por ella.
 
 ## Cómo probar sin sesgo
 

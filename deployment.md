@@ -79,13 +79,13 @@ python main.py --video 0 --cam-width 640 --cam-height 480 --cam-fps 30 \
 ```
 
 - **Calibrar la ROI:** con `--snapshot-every 150` se guardan imágenes en `snapshots/`. El círculo amarillo debe cubrir la piquera con un margen de un cuerpo de abeja. El tracker mide sus distancias en radios de la ROI, así que un radio mal puesto cambia el conteo.
-- **Webcam (Logitech C930e u otra UVC):** con poca luz alarga la exposición, baja a ~15 fps y las abejas en vuelo salen borrosas. Conviene fijar la exposición y apagar el autofoco. Los nombres de los controles dependen del kernel (`v4l2-ctl -d /dev/video0 --list-ctrls`); en Raspberry Pi OS suelen ser:
+- **Cámara (Streamplify Cam Mini, webcam USB UVC):** pedir siempre MJPG (`main.py` ya lo hace). En MJPG da 1280×720 y 1920×1080 a 30 o 60 fps; en YUY2 baja a 10 fps a 720p. Enfoca desde 7 cm. Con poca luz la exposición automática se alarga y las abejas en vuelo salen borrosas, así que conviene fijar la exposición y el foco a mano. Los nombres de los controles dependen del kernel: verlos con `v4l2-ctl -d /dev/video0 --list-ctrls` y los formatos con `--list-formats-ext`. En Raspberry Pi OS suelen ser:
   ```bash
   sudo apt install v4l-utils
-  v4l2-ctl -d /dev/video0 -c auto_exposure=1 -c exposure_time_absolute=100 -c exposure_dynamic_framerate=0
-  v4l2-ctl -d /dev/video0 -c focus_automatic_continuous=0 -c focus_absolute=0
+  v4l2-ctl -d /dev/video0 -c auto_exposure=1 -c exposure_time_absolute=78 -c exposure_dynamic_framerate=0
+  v4l2-ctl -d /dev/video0 -c focus_automatic_continuous=0 -c focus_absolute=457
   ```
-  `exposure_time_absolute` va en unidades de 100 µs (100 = 10 ms).
+  `exposure_time_absolute` va en unidades de 100 µs (78 ≈ 1/128 s). Los valores 78 y 457 salen de la prueba en Windows con la cámara a unos 30 cm de la piquera; falta confirmarlos en la Pi. Se pierden al reiniciar, así que hay que aplicarlos cada vez antes de `main.py`. Apagar la compensación de poca luz si aparece.
 - **Monitoreo**, en otra sesión SSH: `htop` (CPU y RAM) y `watch -n 1 vcgencmd measure_temp` (temperatura; conviene que no pase de 80 °C).
 - **Detener:** `Ctrl+C`.
 - **Video anotado:** sin `--no-output` se genera `output_result.mp4`. La Pi no tiene escritorio (`--show` no funciona), así que se copia al PC:
