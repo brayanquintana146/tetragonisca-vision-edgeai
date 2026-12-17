@@ -52,7 +52,7 @@ En cada imagen del video pasan cuatro cosas, en este orden:
 
   La misma imagen del `0040-1` a dos resoluciones. A 1920×1080 el círculo mide 220 px y `--max-gate 0.9` deja buscar a la abeja hasta 198 px; a 1280×720 el círculo mide 147 px y la misma opción da 132 px. En píxeles es distinto, pero frente a la abeja y a la piquera es la misma ventana.
 
-- **Tiempo (en segundos).** Los tiempos se miden en segundos reales, no en imágenes. Así sirven igual a 60 fps (videos del dataset) y con la cámara en vivo, a 30 o 60 fps.
+- **Tiempo (en segundos).** Los tiempos se miden en segundos reales, no en imágenes. Así sirven igual a 60 fps (videos del dataset) y a 30 fps (cámara C930e).
 
 ## 2. Comandos listos para usar
 
@@ -118,8 +118,8 @@ En cada tabla: **defecto** es el valor si no se escribe la opción; **recomendad
 
 | Opción | Defecto | Qué hace |
 | :--- | :--- | :--- |
-| `--cam-width`, `--cam-height` | del driver | Resolución pedida a la cámara. Con la Cam Mini: 1280 × 720. |
-| `--cam-fps` | del driver | Imágenes por segundo pedidas a la cámara. La Cam Mini llega a 60 en MJPG. |
+| `--cam-width`, `--cam-height` | del driver | Resolución pedida a la cámara. Con la C930e: 1280 × 720. |
+| `--cam-fps` | del driver | Imágenes por segundo pedidas a la cámara. La C930e llega a 30. |
 | `--num-threads` | 1 | Núcleos del procesador para el modelo. Con 4 el modelo corre casi el doble de rápido y cuenta exactamente lo mismo. En la Pi 5 y en un PC: 4. |
 | `--skip-frames N` | 1 | Analiza 1 de cada N imágenes. Acelera, pero una abeja que despega puede quedar en una sola imagen o en ninguna. Por debajo de ~15 imágenes por segundo efectivas las salidas se cuentan mal. Con cámara en vivo no se usa. |
 
