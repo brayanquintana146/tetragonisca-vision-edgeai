@@ -26,7 +26,7 @@ Uso (varios videos a la vez):
       --videos C:\\videos_004\\*.mp4 --exclude 0040-1 00427
 
 Si la cámara se movió entre videos, --roi-file da la piquera de cada uno (CSV con columnas
-video, roi_x, roi_y; los videos con uso=apartado se saltan). Si las fotos de esa colmena se
+video, roi_x, roi_y; se saltan los videos cuyo uso no es "entrenar"). Si las fotos de esa colmena se
 recortaron antes de subirlas a Edge Impulse, --crop-size usa el mismo aumento (720 en la
 colmena 001) y las cajas pre-etiquetadas se achican en la misma proporción:
   python scripts/05_extraer_borrosas.py --model models/v7_fomo_sin005_480_int8.lite ^
@@ -79,7 +79,7 @@ def main():
     ap.add_argument("--box-w", type=int, default=59, help="ancho (px) de las cajas pre-etiquetadas")
     ap.add_argument("--box-h", type=int, default=80, help="alto (px) de las cajas pre-etiquetadas")
     ap.add_argument("--roi-file", default=None,
-                    help="CSV con video, roi_x, roi_y (y uso=apartado para saltarlo), si la cámara se movió")
+                    help="CSV con video, roi_x, roi_y (y uso: solo se usan los de 'entrenar'), si la cámara se movió")
     ap.add_argument("--min-dist", type=int, default=0,
                     help="ignorar el movimiento a menos de estos px del centro de la piquera: ahí suelen ser "
                          "abejas apretadas entrando, no abejas en vuelo (p. ej. 150 en la colmena 001)")
@@ -92,7 +92,8 @@ def main():
         with open(a.roi_file, newline="", encoding="utf-8") as f:
             for r in csv.DictReader(f):
                 rois[r["video"]] = (int(r["roi_x"]), int(r["roi_y"]))
-                if (r.get("uso") or "").strip() == "apartado":
+                # solo se usan los videos marcados para entrenar (o sin marca)
+                if (r.get("uso") or "entrenar").strip() != "entrenar":
                     apartados.add(r["video"])
 
     paths = sorted({p for pat in a.videos for p in (glob.glob(pat) or [pat])})
