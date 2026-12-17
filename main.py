@@ -312,7 +312,7 @@ def main():
         sys.exit(1)
 
     if is_camera:
-        # MJPG permite 30 fps a resoluciones altas por USB en webcams Logitech
+        # MJPG permite 30-60 fps a resoluciones altas por USB (en YUY2 la Cam Mini da 10 fps a 720p)
         cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
         if args.cam_width and args.cam_height:
             cap.set(cv2.CAP_PROP_FRAME_WIDTH, args.cam_width)

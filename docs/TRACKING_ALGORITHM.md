@@ -83,7 +83,7 @@ Cuatro imágenes seguidas del `0040-1` (segundo 13.9). La abeja despega de la bo
 | Con `--flash-exits` | 48 / 61 | 78 | 0.69 | 0.39 |
 | Con `--flash-exits --core 0.5 --cancel-s 1.0` | 46 / 49 | 78 | 0.72 | 0.40 |
 
-Con `--flash-exits` solo, las entradas no cambian (F1 0.87); con `--core 0.5` bajan a 0.84 (29 bien de 33 contadas). Con las detecciones del modelo v4, `--flash-exits` sube las salidas de 0.52 a 0.58. La regla se diseñó con este mismo minuto y a 60 fps: falta confirmarla con otro video anotado y revisar `max_hits` y `max_gap_s` a los 30 fps de la C930e.
+Con `--flash-exits` solo, las entradas no cambian (F1 0.87); con `--core 0.5` bajan a 0.84 (29 bien de 33 contadas). Con las detecciones del modelo v4, `--flash-exits` sube las salidas de 0.52 a 0.58. La regla se diseñó con este mismo minuto y a 60 fps: falta confirmarla con otro video anotado y revisar `max_hits` y `max_gap_s` si la cámara en vivo trabaja a 30 fps.
 
 ### Boca de la piquera (`--core`)
 
