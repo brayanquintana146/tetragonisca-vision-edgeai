@@ -27,7 +27,7 @@ En cada imagen del video pasan cuatro cosas, en este orden:
 
    Ejemplo real con la v5 en el mismo recorte de arriba: 13 celdas pasan el umbral de 0.7 y se juntan en 6 abejas (las que están en la piquera). En la imagen 2 se ve que el modelo solo "se enciende" sobre las abejas; la madera y el tubo quedan casi en 0.
 
-   La v5 es el modelo recomendado: es el que mejor detecta (F1 0.94 en el test de Edge Impulse). Las versiones siguientes no son mejoras sino experimentos: v6 usa 320×320 y pierde abejas, v7 y v8 se entrenaron sin la colmena 005 para la prueba a ciegas, y v9 (YOLO) era 10 veces más lento. El detalle está en [ENTRENAMIENTO.md](ENTRENAMIENTO.md).
+   La v12 es el modelo recomendado. Se entrenó sin la colmena 005, con abejas borrosas y despegues de las colmenas 001, 003 y 004, y es la que mejor cuenta en una colmena que nunca vio (prueba a ciegas: salidas F1 0.70, igual que la v5, que sí conocía esa colmena). La v5 fue la recomendada hasta diciembre de 2026 y es la de los primeros resultados publicados. v6 usa 320×320 y pierde abejas, v7 y v8 se entrenaron sin la colmena 005 para la prueba a ciegas, y v9 (YOLO) era 10 veces más lento. El detalle está en [ENTRENAMIENTO.md](ENTRENAMIENTO.md).
 3. **Seguimiento.** El tracker une los puntos de una imagen con los de la siguiente, para saber que "esta abeja es la misma de hace un instante". Usa un **filtro de Kalman**, que predice dónde estará cada abeja según su velocidad, y el **algoritmo Húngaro**, que reparte las detecciones entre las abejas de forma que la distancia total sea la menor posible.
 
    ![La misma abeja conserva su ID de una imagen a la siguiente](img/tracker_mismo_id.jpg)
@@ -61,10 +61,10 @@ En Windows, una línea larga se puede partir con `` ` `` al final de cada línea
 ### a) Video de ejemplo, con la configuración recomendada
 
 ```powershell
-python main.py --video examples/videos/0040-1.mp4 --model models/v5_fomo_borrosas_480_int8.lite --roi-x 900 --roi-y 600 --roi-r 220 --crop-roi --counter hibrido --max-gate 0.9 --max-gate-tentative 1.2 --accel-std 260 --threshold 0.7 --max-lost 0.3 --proj-min-speed 3.0 --flash-exits --static-s 2 --core 0.5 --cancel-s 1.0 --rep-s 60 --num-threads 4 --show --no-output --events eventos.csv
+python main.py --video examples/videos/0040-1.mp4 --model models/v12_fomo_despegues2_480_int8.lite --roi-x 900 --roi-y 600 --roi-r 220 --crop-roi --counter hibrido --max-gate 0.9 --max-gate-tentative 1.2 --accel-std 260 --threshold 0.7 --max-lost 0.2 --proj-min-speed 3.0 --flash-exits --static-s 1 --core 0.5 --cancel-s 1.0 --rep-s 60 --num-threads 4 --show --no-output --events eventos.csv
 ```
 
-Resultado esperado: unas 32 entradas y 44 salidas (el valor exacto puede variar en 1 o 2 según el equipo: ver la sección 6). `--show` abre una ventana con el video a su velocidad real; se cierra con la tecla `q`.
+Resultado esperado: unas 26 entradas y 56 salidas (el valor exacto puede variar en 1 o 2 según el equipo: ver la sección 6). `--show` abre una ventana con el video a su velocidad real; se cierra con la tecla `q`.
 
 Para guardar el video anotado, cambiar `--no-output` por `--output video_conteo.mp4`. Guardar video cuesta tiempo: en las pruebas el análisis bajó a menos de la mitad de velocidad, y la ventana puede verse más lenta que el video real.
 
@@ -73,7 +73,7 @@ Para guardar el video anotado, cambiar `--no-output` por `--output video_conteo.
 Igual que (a), cambiando el círculo para esa colmena y agregando las reglas contra manchas del fondo:
 
 ```powershell
-python main.py --video VIDEO.mp4 --model models/v5_fomo_borrosas_480_int8.lite --roi-x X --roi-y Y --roi-r R --crop-roi --counter hibrido --max-gate 0.9 --max-gate-tentative 1.2 --accel-std 260 --threshold 0.7 --max-lost 0.3 --proj-min-speed 3.0 --flash-exits --static-s 2 --core 0.5 --cancel-s 1.0 --rep-s 60 --in-max-age 3 --in-park-s 0.15 --park-s 0.9 --events eventos.csv
+python main.py --video VIDEO.mp4 --model models/v12_fomo_despegues2_480_int8.lite --roi-x X --roi-y Y --roi-r R --crop-roi --counter hibrido --max-gate 0.9 --max-gate-tentative 1.2 --accel-std 260 --threshold 0.7 --max-lost 0.2 --proj-min-speed 3.0 --flash-exits --static-s 1 --core 0.5 --cancel-s 1.0 --rep-s 60 --in-max-age 3 --in-park-s 0.15 --park-s 0.9 --events eventos.csv
 ```
 
 Esta es la configuración que se usó en la prueba a ciegas. Antes, ubicar la piquera (ver sección 4).
@@ -81,7 +81,7 @@ Esta es la configuración que se usó en la prueba a ciegas. Antes, ubicar la pi
 ### c) Cámara en vivo (PC o Raspberry Pi)
 
 ```powershell
-python main.py --video 0 --cam-width 1280 --cam-height 720 --cam-fps 30 --model models/v5_fomo_borrosas_480_int8.lite --roi-x X --roi-y Y --roi-r R --crop-roi --counter hibrido --max-gate 0.9 --max-gate-tentative 1.2 --accel-std 260 --threshold 0.7 --max-lost 0.3 --proj-min-speed 3.0 --flash-exits --static-s 2 --core 0.5 --cancel-s 1.0 --rep-s 60 --no-output --show
+python main.py --video 0 --cam-width 1280 --cam-height 720 --cam-fps 30 --model models/v12_fomo_despegues2_480_int8.lite --roi-x X --roi-y Y --roi-r R --crop-roi --counter hibrido --max-gate 0.9 --max-gate-tentative 1.2 --accel-std 260 --threshold 0.7 --max-lost 0.2 --proj-min-speed 3.0 --flash-exits --static-s 1 --core 0.5 --cancel-s 1.0 --rep-s 60 --no-output --show
 ```
 
 En la Raspberry Pi: `--video /dev/video0`, `--num-threads 4` y, sin monitor, `--dashboard` en vez de `--show`. Sin `--cam-width` y `--cam-height`, Windows abre la cámara a 640×480 y el círculo puede quedar fuera de la imagen.
@@ -105,7 +105,7 @@ En cada tabla: **defecto** es el valor si no se escribe la opción; **recomendad
 | Opción | Defecto | Qué hace |
 | :--- | :--- | :--- |
 | `--video` | (obligatorio) | Archivo de video, o número de cámara (`0`) o `/dev/video0` en la Pi. |
-| `--model` | `models/v5_fomo_borrosas_480_int8.lite` | Modelo `.lite` a usar. La v5 es la que mejor detecta y la de los resultados publicados. Las otras versiones de `models/` sirven para repetir pruebas anteriores, por ejemplo la v7 para la prueba a ciegas. |
+| `--model` | `models/v12_fomo_despegues2_480_int8.lite` | Modelo `.lite` a usar. La v12 es la recomendada: la que mejor cuenta en colmenas nuevas. La v5 es la de los primeros resultados publicados. Las otras versiones de `models/` sirven para repetir pruebas anteriores, por ejemplo la v7 para la prueba a ciegas. |
 | `--output` | `output_result.mp4` | Video con las anotaciones dibujadas. |
 | `--no-output` | apagado | No guarda video. Ahorra tiempo y disco, sobre todo en la Pi. |
 | `--events` | ninguno | CSV con una fila por cada entrada o salida: tiempo, tipo (IN/OUT), ID y posición. Es lo que se compara contra el conteo a mano. |
@@ -212,6 +212,9 @@ En una colmena que el modelo no conoce, algunas manchas del fondo se detectan co
 | `0040-1` (colmena 004) | 900 | 600 | 220 | – |
 | `0031-2` (colmena 003) | 855 | 465 | 100 | `--track-scale 220` |
 | `0020-1` (colmena 002) | 570 | 815 | 180 | – |
+| `00511-12` (colmena 005) | 1075 | 640 | 100 | `--track-scale 220` |
+| `0056-7` (colmena 005, prueba a ciegas) | 1090 | 590 | 100 | `--track-scale 220` |
+| `00519-20` (colmena 005, prueba a ciegas) | 1050 | 635 | 100 | `--track-scale 220` |
 | Colmena 001 | ver `data/rois_001.csv` | | | la cámara se movió entre videos |
 
 ## 5. Qué muestra la pantalla

@@ -1,6 +1,6 @@
 # Trabajo futuro
 
-Actualizado el 25 de noviembre de 2026.
+Actualizado el 18 de diciembre de 2026.
 
 La meta es que el sistema cuente bien en una colmena que el modelo nunca vio, sin cargar fotos de su fondo, y que funcione instalado en una colmena de Huyro. El estado actual está en [VALIDACION.md](VALIDACION.md). Los puntos van en orden de lo que más puede mejorar el conteo.
 
@@ -21,6 +21,8 @@ Pasos:
 3. Sacar los cuadros de la 001 y la 003 y etiquetarlos en Edge Impulse. Apartar 5 o 6 videos completos de cada colmena para test: nunca cuadros del mismo video en train y en test.
 4. Entrenar igual que el v7 (480×480, FOMO, con la colmena 005 desactivada) y exportar `models/v10_..._int8.lite`.
 5. Pasar el v10 por la misma prueba a ciegas, con las mismas reglas congeladas.
+
+**Estado (18 dic 2026):** hecho. El v10 (solo borrosas) no mejoró las salidas. Los despegues sí: la v12 (guardada en Edge Impulse como versión 10) llega a salidas F1 0.70 en la prueba a ciegas, igual que la v5 ([VALIDACION.md](VALIDACION.md)). Siguiente: una segunda pasada de despegues con la v12, fotos de fondo donde el contador marca salidas falsas, y un video nuevo contado a mano (`00523-24`) para la próxima prueba a ciegas.
 
 Videos que **no** se usan para entrenar:
 

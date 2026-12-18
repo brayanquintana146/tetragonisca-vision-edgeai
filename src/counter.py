@@ -447,6 +447,9 @@ class FlashExits:
       5. Se descarta si el contador de cruces ya contó una salida a menos de `dedup_s`
          y `dedup_deg` grados (es la misma abeja). Por eso cada salida se decide
          `hold_s` segundos después, cuando el contador de cruces ya habló.
+      6. No se cuentan trazos que empiezan en los primeros `warmup_s` segundos: al arrancar el
+         tracker todavía no tiene abejas confirmadas, y una abeja que ya estaba fuera de la ROI
+         parece una mancha suelta que desaparece (salida falsa en el segundo 0).
     Los valores se eligieron con el video 0040-1 a 60 fps: a otros FPS hay que revisar
     `max_hits` y `max_gap_s`.
     """
@@ -454,7 +457,7 @@ class FlashExits:
     def __init__(self, roi_center, roi_radius, scale=None, r_min=1.0, r_max=2.5, near=0.4, max_gap_s=0.04,
                  max_speed=84.0, max_hits=3, inward=0.1, dedup_s=0.4, dedup_deg=40.0, hold_s=1.5,
                  recent_s=0.5, recent_near=0.6, rep_s=None, rep_near=0.1, rep_k=2, rep_gap=0.1,
-                 rep_w2=2, rep_self=True):
+                 rep_w2=2, rep_self=True, warmup_s=0.5):
         """scale: px de la escala del tracker (--track-scale); por defecto el radio de la ROI.
         La zona de búsqueda va desde el borde de la ROI hasta (r_max - 1) escalas más afuera.
 
@@ -481,6 +484,7 @@ class FlashExits:
         self.rep_s, self.rep_near, self.rep_k, self.rep_gap = rep_s, rep_near * s, rep_k, rep_gap
         self.rep_w2, self.rep_self = rep_w2, rep_self
         self._spots = []     # (t, x, y, peso) de trazos que no se movieron de su sitio
+        self.warmup_s, self._t0 = warmup_s, None
 
     def _ang(self, x, y):
         return np.degrees(np.arctan2(y - self.c[1], x - self.c[0]))
@@ -503,6 +507,8 @@ class FlashExits:
                 return
         if len(tl) > self.max_hits:
             return
+        if self._t0 is not None and tl[0][0] < self._t0 + self.warmup_s:
+            return           # arranque: el tracker todavía no confirmó las abejas que ya estaban
         if len(tl) >= 2 and tl[-1][3] < tl[0][3] - self.inward:
             return           # se acerca a la piquera: es una abeja que llega
         self._cand.append(tl[0][:3])
@@ -514,6 +520,8 @@ class FlashExits:
         """parked: ids de tracks estacionados (BeeTracker.is_parked), o None si no se usa. No son
         abejas volando: solo tapan su propio sitio, no los despegues que pasan cerca, y un trazo
         quieto tampoco se enlaza con una detección lejana."""
+        if self._t0 is None:
+            self._t0 = t
         local = parked is not None
         parked = parked or ()
         spots = [tr.last_hit_pos for tr in active_tracks if tr.id in parked]

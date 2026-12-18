@@ -27,9 +27,9 @@ Equipo de la pasantía: Brayan Quintana, Susan Lozano, Clara Moreno y Julian Hua
 
 | Qué se midió | Resultado |
 | :--- | :--- |
-| Detección (test de Edge Impulse, modelo v5) | F1 0.94, precisión 1.00, recall 0.89 |
-| Conteo en una colmena conocida (video `0040-1`, contado a mano) | Entradas F1 0.84, salidas F1 0.73 |
-| Conteo en una colmena que el modelo nunca vio, sin fotos de su fondo (prueba a ciegas) | Entradas F1 0.78, salidas F1 0.66 |
+| Detección (test de Edge Impulse, modelo v12) | F1 0.94, precisión 0.98, recall 0.91 |
+| Conteo en una colmena conocida (video `0040-1`, contado a mano) | Entradas F1 0.74, salidas F1 0.78 |
+| Conteo en una colmena que el modelo nunca vio, sin fotos de su fondo (prueba a ciegas) | Entradas F1 0.74, salidas F1 0.70 |
 | Velocidad en Raspberry Pi 5 con cámara a 30 fps | 30 imágenes por segundo, en tiempo real |
 
 El conteo se mide evento por evento contra un conteo hecho a mano: cada entrada o salida del programa debe coincidir con una real en el tiempo (±0.5 s) y en el lado de la piquera. Contar al azar da un F1 entre 0.01 y 0.40 en estos videos.
@@ -61,7 +61,7 @@ pip install -r requirements.txt
 Contar en un video, con la configuración recomendada:
 
 ```powershell
-python main.py --video examples/videos/0040-1.mp4 --model models/v5_fomo_borrosas_480_int8.lite --roi-x 900 --roi-y 600 --roi-r 220 --crop-roi --counter hibrido --max-gate 0.9 --max-gate-tentative 1.2 --accel-std 260 --threshold 0.7 --max-lost 0.3 --proj-min-speed 3.0 --flash-exits --static-s 2 --core 0.5 --cancel-s 1.0 --rep-s 60 --output video_conteo.mp4 --events eventos.csv
+python main.py --video examples/videos/0040-1.mp4 --model models/v12_fomo_despegues2_480_int8.lite --roi-x 900 --roi-y 600 --roi-r 220 --crop-roi --counter hibrido --max-gate 0.9 --max-gate-tentative 1.2 --accel-std 260 --threshold 0.7 --max-lost 0.2 --proj-min-speed 3.0 --flash-exits --static-s 1 --core 0.5 --cancel-s 1.0 --rep-s 60 --output video_conteo.mp4 --events eventos.csv
 ```
 
 Al terminar, la consola muestra las entradas, las salidas y la velocidad. `--output` guarda el video anotado y `--events` un CSV con cada evento (tiempo, tipo y posición).
@@ -73,7 +73,7 @@ Opciones principales:
 | Opción | Para qué sirve |
 | :--- | :--- |
 | `--video` | Archivo de video, o cámara (`0`, `/dev/video0`) |
-| `--model` | Modelo `.lite` de la carpeta `models/` (si no se indica, la v5) |
+| `--model` | Modelo `.lite` de la carpeta `models/` (si no se indica, la v12) |
 | `--roi-x`, `--roi-y`, `--roi-r` | Centro y radio, en píxeles, del círculo sobre la piquera |
 | `--crop-roi` | Recorta un cuadrado centrado en la piquera antes del modelo, como en el entrenamiento |
 | `--track-scale` | Tamaño de referencia de la abeja cuando el círculo es chico (por ejemplo `--roi-r 100 --track-scale 220`) |
@@ -88,15 +88,16 @@ Opciones principales:
 
 ## Modelos
 
-El nombre de cada archivo empieza con su versión en Edge Impulse.
+El nombre de cada archivo empieza con su versión. Hasta la v8 coincide con la de Edge Impulse; la v12 está guardada allí como versión 10.
 
 | Versión | Datos de entrenamiento | Entrada | F1 (test) |
 | :--- | :--- | :---: | :---: |
 | v3 | Colmenas 001, 003, 004 y 005 | 320×320 | 0.93 |
-| **v5** | v3 + 273 imágenes de abejas borrosas en vuelo | 480×480 | **0.94** |
+| v5 | v3 + 273 imágenes de abejas borrosas en vuelo | 480×480 | 0.94 |
 | v7 | v5 sin la colmena 005 (para la prueba a ciegas) | 480×480 | 0.93 |
+| **v12** | v7 + 160 abejas borrosas y 261 despegues de las colmenas 001, 003 y 004 (sin la 005) | 480×480 | **0.94** |
 
-En `models/` están las versiones v3 a v8. La v5 es la recomendada y la que usa `main.py` si no se indica `--model`. El historial completo y la guía para entrenar están en [docs/ENTRENAMIENTO.md](docs/ENTRENAMIENTO.md).
+En `models/` están las versiones v3 a v8 y la v12. La v12 es la recomendada y la que usa `main.py` si no se indica `--model`; la v5 es la de los primeros resultados publicados. El historial completo y la guía para entrenar están en [docs/ENTRENAMIENTO.md](docs/ENTRENAMIENTO.md).
 
 Proyectos públicos en Edge Impulse: [modelo base](https://studio.edgeimpulse.com/studio/1073834) (solo colmena 004) y [modelo multicolmena](https://studio.edgeimpulse.com/studio/1108884).
 

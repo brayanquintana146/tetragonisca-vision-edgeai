@@ -83,6 +83,9 @@ def main():
     ap.add_argument("--min-dist", type=int, default=0,
                     help="ignorar el movimiento a menos de estos px del centro de la piquera: ahí suelen ser "
                          "abejas apretadas entrando, no abejas en vuelo (p. ej. 150 en la colmena 001)")
+    ap.add_argument("--avoid", nargs="*", default=[],
+                    help="carpetas de rondas anteriores (p. ej. data/borrosas_001): no repite frames a menos de "
+                         "--min-gap de los que ya se sacaron ahí (estén en train/, descartadas/ o referencia/)")
     ap.add_argument("--crop-size", type=int, default=None,
                     help="lado del recorte en px (defecto: lado corto del frame). 720 para la colmena 001")
     a = ap.parse_args()
@@ -95,6 +98,22 @@ def main():
                 # solo se usan los videos marcados para entrenar (o sin marca)
                 if (r.get("uso") or "entrenar").strip() != "entrenar":
                     apartados.add(r["video"])
+
+    # frames ya usados en rondas anteriores: video -> [frame, ...]
+    used = {}
+    for d in a.avoid:
+        for sub in ("train", "descartadas", "referencia"):
+            folder = os.path.join(d, sub)
+            if not os.path.isdir(folder):
+                continue
+            for fn in os.listdir(folder):
+                stem = os.path.splitext(fn)[0]
+                if "_f" in stem and fn.endswith((".png", ".jpg")):
+                    vid, fr = stem.rsplit("_f", 1)
+                    if fr.isdigit():
+                        used.setdefault(vid, set()).add(int(fr))
+    if a.avoid:
+        print(f"Frames de rondas anteriores que no se repiten: {sum(len(v) for v in used.values())}")
 
     paths = sorted({p for pat in a.videos for p in (glob.glob(pat) or [pat])})
     skipped = [p for p in paths if any(x in os.path.basename(p) for x in a.exclude)
@@ -132,7 +151,7 @@ def main():
                 break
             k += 1
             gray = cv2.cvtColor(cv2.resize(frame, None, fx=0.5, fy=0.5), cv2.COLOR_BGR2GRAY)
-            if prev is None or k - last_saved < a.min_gap:
+            if prev is None or k - last_saved < a.min_gap or any(abs(k - u) < a.min_gap for u in used.get(prefix, ())):
                 prev = gray
                 continue
             blobs = [(2 * x, 2 * y, 4 * ar) for x, y, ar in
@@ -162,7 +181,10 @@ def main():
             for cx, cy, *_ in cluster_centroids([d for d in raw if d[2] >= 0.55], merge_radius=0.25 * a.roi_r):
                 lx, ly = cx - x0, cy - y0
                 if 0 <= lx < side and 0 <= ly < side:
-                    lines.append(f"0 {lx / side:.6f} {ly / side:.6f} {bw / side:.6f} {bh / side:.6f}")
+                    # caja recortada al borde: Edge Impulse descarta las que se salen de la imagen
+                    x0b, x1b = max(0.0, (lx - bw / 2) / side), min(1.0, (lx + bw / 2) / side)
+                    y0b, y1b = max(0.0, (ly - bh / 2) / side), min(1.0, (ly + bh / 2) / side)
+                    lines.append(f"0 {(x0b + x1b) / 2:.6f} {(y0b + y1b) / 2:.6f} {x1b - x0b:.6f} {y1b - y0b:.6f}")
                     cv2.rectangle(ref, (int(lx - bw / 2), int(ly - bh / 2)),
                                   (int(lx + bw / 2), int(ly + bh / 2)), (0, 255, 0), 2)
             with open(os.path.join(d_train, name + ".txt"), "w", encoding="utf-8") as f:

@@ -107,6 +107,41 @@ Estas filas no son el resultado oficial: sirven para ver el efecto de cada regla
 
 Los errores de los videos de prueba no se revisaron uno por uno, para que sirvan otra vez con un modelo reentrenado.
 
+## Modelo v12 y contador ajustado (diciembre de 2026)
+
+**Qué cambió:**
+
+- **Modelo v12:** igual que la v7, sin ninguna imagen de la colmena 005, más 160 abejas borrosas y 261 despegues de las colmenas 001, 003 y 004 ([ENTRENAMIENTO.md](ENTRENAMIENTO.md)).
+- **Contador:** `--static-s 1` (antes 2) y `--max-lost 0.2` (antes 0.3). Además, las salidas fugaces de los primeros 0.5 s ya no cuentan: al arrancar, el tracker todavía no confirmó las abejas que ya estaban y una de ellas parecía una salida en el segundo 0.
+
+**Cómo se eligió:** solo con los videos de desarrollo (`0040-1`, `0031-2` y `00511-12`). Se guardaron las detecciones de la v12 (`bench/dump_detections.py`) y se probaron 15 combinaciones de parámetros con `bench/replay_detections.py`. Las dos que se cambiaron mejoran las salidas en los tres videos a la vez. Con la v5 esos mismos cambios no ayudan, así que van juntos con la v12. Después se corrió la prueba a ciegas una sola vez.
+
+**Prueba a ciegas** (`0056-7` y `00519-20` de la colmena 005, más `0020-1` de la 002). Todos los modelos con el mismo círculo, elegido de la primera imagen (tabla de [GUIA_PARAMETROS.md](GUIA_PARAMETROS.md#4-cómo-ubicar-la-piquera-en-un-video-nuevo)). Bien / contadas y F1.
+
+| Modelo y contador | 005 entradas (de 31) | 005 salidas (de 33) | `0020-1` entradas (de 11) | `0020-1` salidas (de 7) |
+| :--- | :---: | :---: | :---: | :---: |
+| v7, contador anterior | 23 / 27, 0.79 | 14 / 25, 0.48 | 6 / 9, 0.60 | 1 / 9, 0.12 |
+| v12, contador anterior | 23 / 32, 0.73 | 20 / 35, 0.59 | 7 / 12, 0.61 | 1 / 5, 0.17 |
+| **v12, contador ajustado** | 23 / 31, **0.74** | 26 / 41, **0.70** | 7 / 11, **0.64** | 1 / 4, 0.18 |
+| v5 (vio la 005), contador anterior | 24 / 25, 0.86 | 21 / 27, 0.70 | 5 / 6, 0.59 | 0 / 5, 0 |
+
+Los números de la v7 son más bajos que los de la sección anterior porque aquí se usó otro círculo: el de octubre no quedó anotado. Por eso todas las filas se corrieron con el mismo.
+
+**Videos de desarrollo**, F1 entradas / salidas:
+
+| Video | v5, contador anterior | v7, contador anterior | v12, contador ajustado |
+| :--- | :---: | :---: | :---: |
+| `0040-1` | 0.79 / 0.67 | 0.70 / 0.74 | 0.74 / 0.78 |
+| `0031-2` | 0.67 / 0.56 | 0.51 / 0.59 | 0.83 / 0.75 |
+| `00511-12` | 0.82 / 0.87 | 0.73 / 0.64 | 0.83 / 0.73 |
+
+**Lectura:**
+
+- Sin haber visto la colmena 005, la v12 cuenta las salidas igual que la v5, que sí la conocía. Las entradas siguen por debajo (0.74 contra 0.86).
+- En la 005 la v12 cuenta salidas de más (41 contadas para 33 reales).
+- El `0020-1` sigue siendo el caso difícil: el detector ve el 57 % de las salidas en el momento del cruce (la v7, el 43 %; la v5, el 14 %), pero el contador acierta solo 1 de 7.
+- Estos videos de prueba ya se usaron varias veces para comparar modelos. La próxima prueba debería hacerse con un video nuevo contado a mano, por ejemplo el `00523-24`.
+
 ## Límites
 
 - **Una sola colmena nueva.** La prueba muestra que funciona en la colmena 005, no en cualquier colmena.
